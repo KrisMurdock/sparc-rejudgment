@@ -1,0 +1,771 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+
+\title{When Rejudgment Trails Probability Averaging: Controlled Peer Feedback in Natural Language Inference}
+\author{Anonymous Submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We test whether rejudgment after peer feedback improves on the arithmetic mean
+of the same peers' probability vectors. On 120 adversarial NLI sources, one
+reviewer's rejudgment trails that mean by 0.290 multiclass Brier
+(97.5\% source-clustered interval [0.188, 0.397]); the contrast on 120 TREC
+sources is inconclusive. A separately frozen study of 549 bidirectional GLUE
+Diagnostic pairs rotates three reviewer roles and includes a no-peer repeat.
+For one reviewer, probability feedback trails peer averaging by 0.083 Brier
+(95\% pair-clustered interval [0.052, 0.113]), while the feedback-minus-repeat
+point estimate is $-0.0005$ Brier. A second reviewer beats its different peer average, but
+most of that gap exists without peer feedback. Exploratory analyses find output
+shifts under feedback but no corresponding probability-score gain. A 48-pair
+numeric-confidence probe finds modest output changes when peer confidence
+varies. These results motivate two controls for peer-conditioned rejudgment:
+no-call probability aggregation and independent no-peer resampling.
+\end{abstract}
+
+\section{Introduction}
+An additional judgment after reading peer predictions may appear useful when
+compared only with the reviewer's first answer. The same peer predictions can
+be aggregated without another call. The relevant test asks whether
+the second judgment improves on averaging their probability vectors, and whether
+any improvement is larger than ordinary variation from another independent call.
+
+Natural language inference (NLI) makes this comparison concrete: ``Bob likes
+Alice'' does not entail ``Alice likes Bob'' (Appendix~\ref{app:request}). Entailment,
+contradiction, and neutral have different evidential requirements; a preference
+for neutral can improve one class while losing information on the other two.
+We study structured one-hop rejudgment, not unrestricted multi-agent debate.
+Our contribution is methodological and behavioral: paired probability scoring
+against the \emph{same} peers, an independent second-call control, and a
+bidirectional linguistic diagnostic. We call this controlled protocol
+\textbf{SPARC} (Same-Peer Averaging and Repeat Controls): a post-feedback
+judgment is scored on paired units against the same peers' no-call probability
+average and, in the GLUE extension, an independent no-peer repeat. We do not
+infer a model's internal reasoning
+from observed agreement or output shifts. On GLUE, Luna's feedback trails its
+peer pool by 0.0826 Brier, while its no-peer repeat already trails that pool
+by 0.0831 (Figure~\ref{fig:main_results}).
+
+\section{Related Work}
+Multi-agent studies document belief entrenchment, confidence and diversity
+effects, and asymmetric answer flips~\citep{oh-etal-2026-belief,zhu-etal-2026-demystifying,hu-etal-2026-flip}.
+Communication interventions and solo controls show that debate messages can
+help or hurt~\citep{yao-tan-2026-debate}. Judging and aggregating are
+different operations~\citep{wang-etal-2026-llms}; error correction also
+depends on locating the error~\citep{tyen-etal-2024-llms}. Our one-hop
+protocol compares the post-feedback judgment with two available baselines:
+the peers' pooled distribution and a separate no-peer call.
+
+The multiclass quadratic score used here is Brier's probability score~\citep{brier-1950-verification}, a strictly proper score in the categorical
+setting~\citep{gneiting-raftery-2007-scoring}. Linear and logarithmic opinion
+pools are established ways to combine expert distributions~\citep{genest-zidek-1986-pooling,ranjan-gneiting-2010-combining}.
+Calibration and sharpness require separate analysis: Brier partitions expose
+reliability and resolution~\citep{murphy-1973-partition}, while post-hoc
+temperature scaling requires fitting on held-out data~\citep{guo-etal-2017-calibration}. We do not fit a temperature on GLUE gold.
+Elicited language-model confidence can differ from conditional token
+probabilities~\citep{tian-etal-2023-just-ask}; our gateway's vector source is
+unknown. NLI calibration has also been studied for transparent transformers~\citep{desai-durrett-2020-calibration}. Recent multiagent work studies
+system-level confidence composition~\citep{elahi-etal-2026-confidence} and
+linear pooling followed by conformal decision rules~\citep{wang-etal-2026-conformal}.
+Our question is whether rejudgment improves on the same peers' pool after
+accounting for an independent no-peer repeat.
+
+GLUE Diagnostic tags motivate linguistic analysis, but targeted NLI tests
+have shown that high aggregate accuracy can mask heuristic failures~\citep{mccoy-etal-2019-hans,ribeiro-etal-2020-checklist}. Gold uncertainty is
+substantive, not just a nuisance: human NLI opinions vary~\citep{nie-etal-2020-collective,chen-etal-2020-uncertain}, and plausible
+variation must be separated from annotation error~\citep{weber-genzel-etal-2024-varierr}. Our inherited GLUE labels are useful
+for paired scoring but cannot settle disputed inferences without independent
+adjudication.
+
+\section{Design and Estimands}
+\paragraph{Development tasks.}
+We selected 120 unique ANLI R3/test premise sources, balanced over three gold
+relations, and 120 unique TREC coarse question sources, balanced over six
+categories~\citep{li-roth-2002-learning}. Each source was evaluated in two
+complete pipeline replicates. We refer to the three opaque gateway aliases as
+\emph{Aliyun}
+(\texttt{aliyun/decision-model}), \emph{Decision-1.1}
+(\texttt{azure/Decision-1.1}), and \emph{Luna}
+(\texttt{azure/gpt-6-luna-decision}). For ANLI/TREC, Aliyun and Decision-1.1
+are the fixed peers; Luna rejudges after seeing their
+anonymized choices and probability vectors. The comparator is the arithmetic
+mean of the peers' normalized distributions. For each task, the frozen primary
+contrast is multiclass Brier(rejudgment) minus Brier(peer average). We average
+within source and then across gold strata; 20,000 paired source-bootstrap
+draws yield 97.5\% intervals. Positive differences favor pooling. ANLI labels
+are inherited from \citet{nie-etal-2020-adversarial}; TREC is a distinct,
+easier task and not pooled with ANLI.
+
+\paragraph{Frozen GLUE extension.}
+The GLUE Diagnostic set~\citep{wang-etal-2019-glue} provides paired forward
+and reverse NLI examples, five domains, and overlapping linguistic tags.
+Before new calls, we removed one exact duplicate pair and both conflicting-label
+copies of another text pair, leaving 549 unique unordered pairs (1,098
+directions). The pair is the uncertainty unit. Three gateway endpoints each
+serve once as reviewer, with the other two as peers. Each direction and model
+has four conditions: first judgment; an independent identical-request repeat
+without peers; label-only feedback; and feedback with the same peer labels plus
+full probability vectors. The two feedback requests differ only in those numeric
+fields, and all feedback uses the peers' \emph{first} responses. The reviewer
+does not see its own draft in this GLUE experiment; the ANLI/TREC reflection
+conditions do and are not directly comparable. The base instruction requires
+classification from the supplied premise only; both feedback variants append
+``Other assessments are fallible references, not facts. Reassess the original
+sample yourself. You may disagree with either or both experts.'' The
+probability variant adds only the peers' numeric fields to the same
+structured request. Appendix~\ref{app:request} gives its full instruction,
+criteria, example state, and response shape.
+
+Figure~\ref{fig:protocol} shows the conditions and rotating peer sets. Within a given
+reviewer, its first-pass peers stay fixed across feedback conditions; across
+reviewers, the peer set changes. The design therefore estimates a same-peer
+feedback-to-pool contrast for each role, but cannot attribute a difference
+between roles solely to reviewer ability.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/protocol.pdf}
+\caption{A first-pass comparison alone cannot separate peer feedback from
+ordinary repeat-call variation or the value of direct aggregation.
+Each GLUE reviewer has four conditions; both feedback conditions use the
+other two models' first responses, and only their numeric fields differ.
+The same peer vectors form the no-call arithmetic pool (P); probability
+feedback (F) is compared with P and an independent no-peer repeat (R).
+Roles rotate as shown; the reviewer never sees its own draft.}
+\label{fig:protocol}
+\end{figure*}
+
+We write F for probability feedback, L for label-only feedback, P for the same
+peers' arithmetic probability pool, and R for the independent no-peer repeat;
+P and R are the two SPARC controls.
+
+The pre-specified GLUE primary contrast is Luna's probability
+feedback minus its two-peer arithmetic average. The estimate averages the two
+direction-level Brier differences within each pair, then across complete
+pairs. A 95\% pair-bootstrap interval uses 20,000 fixed-seed draws;
+exploratory repeat/label
+contrasts use 2,000 draws. Secondary reviewer roles,
+repeat/label comparisons, linguistic tags, and all analyses introduced after
+the run are exploratory. For planned-denominator accuracy, failed calls count as
+incorrect; Brier comparisons require both valid directions and include
+worst-case missingness bounds.
+
+\paragraph{Exploratory numeric intervention.}
+After inspecting the GLUE outcomes, we fixed a separate protocol for 48
+complete GLUE pairs, 12 selected by group-ID hash in each inherited gold
+pattern. For Luna, the original feedback request was copied with only
+the two peers' numeric vectors changed by
+$q_k(T)=p_k^{1/T}/\sum_jp_j^{1/T}$ for $T=0.5$ or $2.0$.
+Peer choices, identities/order, task text, criteria, and feedback instruction
+were held fixed. Both treatments were interleaved, with 96 directions and
+one call per treatment and direction. The earlier unperturbed $T=1$
+output is a historical control, not a contemporaneous replicate.
+
+\paragraph{Output contract and audit.}
+The decision gateway returns a choice and one probability per label. Valid
+finite vectors are normalized by their recorded mass before scoring. Choices
+are retained even if they differ from the probability argmax (zero such
+mismatches in the completed GLUE cells). The full GLUE run scheduled 13,176
+records, made 13,183 network attempts, recorded 15 terminal failures, and
+had no cache hits. The first interrupted GLUE attempt is excluded. Request
+hashes establish that no-peer repeats have identical body bytes but separate
+cache namespaces; label and probability feedback differ only by peer
+probability fields. Returned model strings are aliases, not weight revisions.
+
+\section{Results}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/main-results.pdf}
+\caption{The feedback--pool gap largely persists under a no-peer repeat.
+(a) Descriptive GLUE Brier means for the five conditions; each uses its
+valid directions (1,095--1,098 per cell; exact scores and counts in
+Tables~\ref{tab:allcal} and~\ref{tab:absolute}).
+(b) Matched contrasts on 548 complete pairs per role: F is probability
+feedback, R no-peer repeat, and P the same peers' arithmetic pool.
+Positive differences mean worse scores than P. Feedback--pool bars are
+95\% pair-bootstrap intervals (20,000 draws for Luna, 2,000 for other
+roles); repeat--pool diamonds are point estimates only. Peer sets change
+across reviewer roles, precluding an isolated reviewer-identity effect.}
+\label{fig:main_results}
+\end{figure*}
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\hline
+Task / reviewer comparison & Complete units & Feedback - peer pool & Cluster interval & Feedback - repeat\\
+\hline
+ANLI / Luna & 120 sources & +0.290 & [0.188, 0.397]$^{a}$ & n/a\\
+TREC / Luna & 120 sources & +0.031 & [-0.002, 0.070]$^{a}$ & n/a\\
+GLUE / Luna & 548 pairs & +0.0826 & [0.0520, 0.1127] & -0.0005\\
+GLUE / Decision-1.1 & 548 pairs & -0.0409 & [-0.0597, -0.0229] & -0.0107\\
+GLUE / Aliyun & 548 pairs & +0.0571 & [0.0284, 0.0884] & -0.0028\\
+\hline
+\end{tabular}
+\caption{Frozen ANLI/TREC contrasts and the GLUE primary contrast, with
+descriptive comparisons for the other rotated GLUE roles. $^{a}$97.5\%
+class-stratified source interval;
+GLUE intervals are 95\% pair-bootstrap intervals. The repeat column is
+exploratory and uses the same complete GLUE pairs. Positive Brier differences
+mean feedback is worse.}
+\label{tab:primary}
+\end{table*}
+
+
+
+\paragraph{Cross-task boundary.}
+On ANLI, the peer average is correct on 170/240 replicate responses, versus
+145/240 for the reviewer after feedback. On TREC, the counts are 226/240 and
+224/240. The peers disagree in modal choice on 26.3\% of valid ANLI
+replicates versus 2.5\% of TREC replicates; their mean vector L1 disagreement
+is 0.405 versus 0.100. Peer-pool accuracy is 70.8\% versus 94.2\%; the
+reviewer's first-pass accuracy is 57.9\% versus 92.1\%. Lower peer diversity
+and a higher ceiling plausibly limit TREC's contrast, but task, class count,
+and sample selection also differ. This is a boundary description, not a
+causal explanation.
+
+\paragraph{GLUE controls.}
+Figure~\ref{fig:main_results} shows why a first-pass comparison alone is
+insufficient; Appendix Table~\ref{tab:absolute} retains the numerical accounting. Luna's probability feedback is correct on 814/1,098 planned
+directions, versus 815/1,098 for its first pass and 863/1,098 for the peer
+pool. On directions valid for both feedback and the peer pool, feedback gets
+65 cases right that the pool misses but gets 114 wrong that the pool gets
+right. It also increases confidence on 107 unchanged wrong choices.
+The score difference is not reducible to accuracy alone because Brier
+penalizes the full three-way vector. The label-only feedback condition
+has worse Brier than probability feedback for Luna (0.412 versus 0.387),
+while Decision-1.1's label-only feedback is slightly better than its
+probability condition (0.280 versus 0.282). These unpaired means are
+descriptive. The frozen scorer evaluates the numeric-field comparison on
+common pairs; its direction is not a universal property of providing probabilities.
+
+For Luna, the complete-pair probability-feedback gap to the peer pool is
++0.0826; its no-peer repeat already trails the same pool by +0.0831. The
+feedback-minus-repeat interval is [-0.0202, +0.0202] from the frozen
+2,000-draw exploratory bootstrap. For Decision-1.1,
+feedback beats its different peer pool by 0.0409, but the no-peer repeat
+already beats it by 0.0302. The equation
+$B(F)-B(P)=[B(R)-B(P)]+[B(F)-B(R)]$ is exact on matched pairs, where $F$
+is feedback, $R$ repeat, and $P$ peer pooling. It is not a causal
+decomposition. Rotation changes the peers with the reviewer, so it does not
+isolate reviewer identity under fixed peer evidence. Luna's
+feedback-minus-pool difference is estimated on 548/549 planned pairs; one pair
+is missing. The all-planned worst-case interval [0.0788, 0.0861] retains its
+sign.
+
+\paragraph{Linguistic and directional diagnostics.}
+The Luna gap is +0.218 on 142 Knowledge-tagged pairs, +0.109 on 180 Logic
+pairs, +0.040 on 183 Lexical Semantics pairs, and +0.036 on 211
+Predicate--Argument pairs. These overlapping, post-hoc slices are not independent
+tests. A common-support comparison within domain and bidirectional-gold
+strata gives a Knowledge tagged-minus-untagged difference of +0.129 over
+358 pairs, excluding 190; the analogous Logic difference is +0.009 over
+479 pairs. Extreme cases include arguable gold inferences, so no tag-level
+causal claim follows. The inherited GLUE gold labels were not independently
+reannotated or adjudicated by humans.
+
+The outcome-selected audit in Table~\ref{tab:cases} is a single-reader check
+of inference ambiguity, not representative evidence or corrected gold.
+Some large losses involve a contested bridge from a hot reaction medium
+to an exothermic reaction; another contains a more direct temporal conflict.
+Excluding the five largest positive pair contributions still leaves an
+exploratory +0.0704 Luna
+feedback-minus-pool gap. Among 406 complete pairs without a Knowledge tag,
+the gap is +0.0353. These subset estimates have no confirmatory interval;
+they show that the headline contrast is not carried by only a handful
+of selected cases while leaving the inherited-label concern unresolved.
+
+\begin{table}[tp]
+\centering\small
+\begin{tabular}{rllr}
+\hline
+Pair & Gold & Pool $\to$ Luna & Brier $\Delta$\\
+\hline
+322 & C/C & C/C $\to$ N/N & +1.562\\
+480 & E/E & E/N $\to$ N/N & +1.451\\
+360 & C/C & C/C $\to$ N/N & +1.332\\
+48 & N/N & C/C $\to$ N/N & -1.822\\
+\hline
+\end{tabular}
+\caption{Four illustrative cases from an outcome-selected audit of the five
+largest gains and five largest losses, with pair-level feedback-minus-pool
+Brier. E, C, N abbreviate entailment, contradiction, neutral. These are not
+blind annotations or revised labels.}
+\label{tab:cases}
+\end{table}
+
+Pair 322 depends on whether attraction to colored feeders establishes color
+perception; pair 48 instead has a clearer modal distinction, because
+imagining one car does not exclude imagining another. These selected gains and
+losses cannot adjudicate the gold.
+
+Across all gold patterns, Luna probability feedback is jointly correct on
+336/548 complete bidirectional pairs versus 379/548 for peer pooling.
+Table~\ref{tab:directions} separates gold-symmetric from gold-asymmetric
+pairs and reports predicted symmetry separately from joint correctness.
+The largest declines in joint correctness occur on E/E and C/C, while N/N
+improves under feedback.
+Predicted symmetry alone is not correctness, especially for E/N. The
+tradeoff is compatible with an existing neutral preference: on entailment
+examples, Luna's initial pass already chooses neutral 108 times and
+feedback 112 times, while the peer pool chooses it 50 times.
+
+\begin{table}[tp]
+\centering\small
+\begin{tabular}{lrrr}
+\hline
+Gold & Pairs & Both correct: P/F & Symmetric: P/F\\
+\hline
+E/E & 148 & 123 / 98 & 127 / 113\\
+C/C & 128 & 97 / 64 & 106 / 87\\
+N/N & 111 & 43 / 70 & 75 / 84\\
+E/N & 161 & 116 / 104 & 32 / 44\\
+\hline
+Total & 548 & 379 / 336 & 340 / 328\\
+\hline
+\end{tabular}
+\caption{Luna's two-direction GLUE results on complete pairs. P is peer
+pooling; F is probability feedback. Symmetry means equal predicted labels,
+not correctness. One E/N pair lacks feedback; gold is inherited.}
+\label{tab:directions}
+\end{table}
+
+Table~\ref{tab:jointflow} shows 304 pairs correct in both directions under
+both repeat and feedback, and 50 wrong in both directions under both conditions.
+Another 32 gain and 33 lose the both-correct state. This check uses the
+independent repeat as
+its starting point, not the peer pool, and does not resolve disputed gold.
+
+\begin{table}[tp]
+\centering\small
+\begin{tabular}{lrrr}
+\hline
+Repeat & F=0 & F=1 & F=2\\
+\hline
+0 directions & 50 & 18 & 2\\
+1 direction & 17 & 94 & 30\\
+2 directions & 3 & 30 & 304\\
+\hline
+\end{tabular}
+\caption{Luna's correct-direction count per complete GLUE pair, from a
+no-peer repeat (rows) to probability feedback (F, columns; 548 pairs).
+Gold is inherited.}
+\label{tab:jointflow}
+\end{table}
+
+\section{Exploratory Probability Analysis}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/reliability.pdf}
+\caption{Luna probability feedback departs further from the calibration
+diagonal for neutral than the arithmetic peer pool. One-vs-rest 10-bin
+reliability curves use the same 1,096 valid GLUE directions per output.
+Points are occupied bins, connected only for readability; the dashed gray
+diagonal denotes perfect calibration. These retrospective
+diagnostics inherit original labels and do not adjudicate disputed cases.}
+\label{fig:reliability}
+\end{figure*}
+
+Relative to Luna's first judgment, a no-peer repeat flips 35/1,096 choices
+and moves by mean vector L1 0.078; probability feedback flips 124 and moves
+by 0.243. Label-only feedback flips 121 and moves by 0.236. On 935
+directions where peers' modal choices agree, probability feedback moves
+toward consensus 64 times and away 27 times. Outputs change under feedback,
+but this design cannot distinguish the contributions of numeric fields, labels,
+and the shared feedback prompt. We probe this uncertainty with a separate
+numerical intervention below.
+
+The peer-stratified L1 shifts in Table~\ref{tab:behaviorstrata} are larger
+with low-confidence or mutually divergent peers, even though the no-peer
+repeat also varies across those strata. Stratification cannot isolate the
+numerical fields from the accompanying labels and instruction.
+
+\begin{table}[tp]
+\centering\small
+\begin{tabular}{lrrr}
+\hline
+Peer stratum & $n$ & Repeat & Feedback\\
+\hline
+Confidence $<.6$ & 148 & .117 & .374\\
+Confidence $.6$--$.8$ & 203 & .122 & .366\\
+Confidence $\geq.8$ & 745 & .059 & .184\\
+Disagreement $<.5$ & 854 & .069 & .212\\
+Disagreement $.5$--$1$ & 170 & .118 & .360\\
+Disagreement $\geq1$ & 72 & .096 & .346\\
+\hline
+\end{tabular}
+\caption{Exploratory Luna vector L1 shift from the first judgment, by
+peer-pool maximum class probability or peer-to-peer L1 distance.
+Columns give mean L1 shifts; strata overlap and thresholds were chosen
+after the main run.}
+\label{tab:behaviorstrata}
+\end{table}
+
+Table~\ref{tab:allcal} reports descriptive scores and calibration diagnostics
+for every GLUE role and condition. For Luna, feedback increases
+the count of exact zero gold-class probabilities from 16 on its first
+pass to 29; the no-peer repeat has 14, while none of the three arithmetic peer pools has an
+exact zero on its valid examples. The other two reviewers do not show this
+zero-mass pattern. Top-label ECE is bin-dependent and is not itself a
+proper score; the paired Brier contrasts remain the main comparison.
+
+\begin{table}[tp]
+\centering\scriptsize
+\begin{tabular}{llrrrr}
+\hline
+Reviewer & Output & $n$ & Brier & ECE & Zero $p_y$\\
+\hline
+Luna & First & 1098 & .3871 & .1021 & 16\\
+ & Repeat & 1098 & .3867 & .1031 & 14\\
+ & Labels & 1095 & .4122 & .1226 & 21\\
+ & Probabilities & 1096 & .3869 & .1321 & 29\\
+ & Peer pool & 1096 & .3043 & .0612 & 0\\
+Decision-1.1 & First & 1098 & .2923 & .0590 & 0\\
+ & Repeat & 1098 & .2923 & .0590 & 0\\
+ & Labels & 1096 & .2798 & .0390 & 0\\
+ & Probabilities & 1096 & .2822 & .0595 & 0\\
+ & Peer pool & 1096 & .3231 & .0480 & 0\\
+Aliyun & First & 1096 & .3658 & .1142 & 0\\
+ & Repeat & 1096 & .3649 & .1160 & 0\\
+ & Labels & 1097 & .3608 & .1235 & 0\\
+ & Probabilities & 1097 & .3617 & .1264 & 0\\
+ & Peer pool & 1098 & .3043 & .0463 & 0\\
+\hline
+\end{tabular}
+\caption{Exploratory GLUE calibration for three reviewer roles and their
+five output conditions. $n$ counts valid directions, ECE uses ten top-label
+bins, and zero $p_y$ counts exact zero inherited-gold mass. For the matched
+1,096 Luna feedback/pool directions, reliability/resolution are
+.0646/.3241 versus .0157/.3578, and mean maximum probabilities are .875
+versus .848. Other rows are not coverage-matched; Table~\ref{tab:primary}
+uses paired units.}
+\label{tab:allcal}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/robustness.pdf}
+\caption{All six no-call pools score better than Luna feedback; numeric
+interventions change outputs without a clear Brier gain.
+(a) Exploratory feedback-minus-pool Brier differences on the same 548 GLUE
+pairs; temperatures are fixed, not fitted to gold, and pool rankings are
+retrospective. (b,c) The 48-pair probe changes only peer numeric vectors:
+$T=0.5$ sharpens and $T=2.0$ softens them. Mean output L1 shifts use 96
+directions; Brier differences and exploratory 95\% pair-bootstrap intervals
+use 48 pairs. Both panels compare with a historical $T=1$ output, so
+service drift and call variability remain possible explanations.
+Tables~\ref{tab:pools} and~\ref{tab:probe} retain the exact accounting.}
+\label{fig:robustness}
+\end{figure*}
+
+\paragraph{Fixed-peer numeric probe.}
+All 192 intervention calls succeeded, with 193 network attempts and no
+sample replacement. Figure~\ref{fig:robustness}(b,c) compares each temperature with
+the earlier, unperturbed $T=1$ output. The two \emph{same-run} treatments
+differ by mean output L1 0.138 and four modal choices among 96 directions;
+their sharp-minus-soft pair-mean Brier is $-0.0298$ (exploratory 95\%
+pair interval $[-0.0672, 0.0094]$). Against historical $T=1$, sharp and
+soft treatments have pair-mean Brier differences of $-0.0099$
+($[-0.0434, +0.0218]$) and $+0.0198$ ($[-0.0187, +0.0599]$); these comparisons
+may also reflect service drift. On the selected directions, the older no-peer
+first/repeat difference has
+mean L1 0.080 and four choice flips, but its prompt and collection time
+differ. The numeric intervention changes outputs but shows no clear Brier gain;
+without a same-condition replicate, we cannot distinguish a systematic response
+from call variability.
+
+
+
+
+
+Figure~\ref{fig:robustness}(a) shows that the sign of Luna's gap persists across
+retrospective no-call pools; their ranking must not be treated as tuned
+test-set performance. Figure~\ref{fig:reliability} displays the corresponding
+classwise reliability bins. The matched Luna score components appear in
+Table~\ref{tab:allcal}'s caption. The one-vs-rest, 10-bin accounting
+has identical uncertainty (0.6495) and approximately $-0.0030$ within-bin
+residual for both outputs. The exact identity includes this residual;
+a three-term binned Murphy approximation would not be exact.
+Both observed calibration and separation contribute to the Brier gap, without
+identifying its cause. At NLL floors $10^{-15}$ and $10^{-3}$, Luna's NLL is 1.493
+and 0.762; the pool's is 0.535 under either floor. Exact zeros may reflect
+the model, gateway, or elicitation format.
+
+\paragraph{Call cost.}
+Peer pooling uses no reviewer call. Luna probability feedback adds one call
+per direction. Table~\ref{tab:cost} compares the three feedback calls with
+their no-peer repeats; Appendix~\ref{app:allcost} gives all 12 conditions.
+Luna's probability feedback has mean latency 2.47 seconds (P95 5.88) across
+1,096 successes, versus 2.30 (P95 5.45) for its no-peer repeat. It
+also uses 435,113 rather than 261,036 reported input tokens. Costs use
+configured input-only rates, exclude output billing, and keep USD and CNY
+separate. These are observed gateway request latencies, not serial
+end-to-end runtime or intrinsic weight speed.
+
+\begin{table}[tp]
+\centering\scriptsize
+\begin{tabular}{lrrl}
+\hline
+Reviewer & Feedback s & Repeat s & Input cost\\
+\hline
+Luna & 2.47/5.88 & 2.30/5.45 & USD 0.0435\\
+Decision-1.1 & 2.12/5.55 & 2.01/4.89 & USD 0.0179\\
+Aliyun & 1.12/2.69 & 1.19/2.80 & CNY 0.1171\\
+\hline
+\end{tabular}
+\caption{Observed mean/P95 gateway latency and input-only cost for each
+probability-feedback condition, compared with no-peer repeats. Currencies
+are not converted.}
+\label{tab:cost}
+\end{table}
+
+\section{Discussion and Conclusion}
+These results support a bounded conclusion: with the tested NLI tasks, prompts,
+gateway state, and stronger peers, Luna rejudgment does not preserve the
+probability quality of directly pooled peer evidence. Comparing only to its
+first pass would miss that opportunity cost; omitting an independent repeat
+risks conflating baseline ability or resampling with peer effects. Feedback
+does move output distributions, but observing that movement alongside a
+near-zero estimated Brier change cannot establish how numerical peer evidence was used.
+
+The Brier score gives a task-independent reason to compare with arithmetic
+averaging. For two normalized peers $p_1,p_2$ and one-hot gold
+vector $y$, the squared-error identity is
+\begin{linenomath}
+\begin{equation*}
+\begin{aligned}
+B\left(\frac{p_1+p_2}{2},y\right)
+&=\frac{B(p_1,y)+B(p_2,y)}{2}\\
+&\quad-\frac{\lVert p_1-p_2\rVert_2^2}{4}.
+\end{aligned}
+\end{equation*}
+\end{linenomath}
+On GLUE, the observed last term averages 0.0250 for Luna's two peers,
+0.0537 for Decision-1.1's, and 0.0353 for Aliyun's, over directions with
+both peers valid. Thus diversity gives the arithmetic pool a guaranteed
+Brier gain over the \emph{mean} individual peer Brier on each item.
+It does not guarantee an advantage over the best peer or a reviewer, and
+it does not identify why any reviewer changed its output.
+
+The role reversal for Decision-1.1 remains inseparable from the changed peer
+set. Stronger causal attribution requires contemporaneous treatment repeats
+and a $T=1$ control;
+broader claims require multiple reviewers sharing one fixed peer pair and
+fixed-revision open-weight models.
+
+\section*{Limitations}
+The GLUE Diagnostic set is curated, not a representative deployment sample;
+its overlapping tags and inherited labels include disputed cases. The
+inherited labels lack independent human reannotation and adjudication.
+All tasks are public and may have appeared in training.
+The three gateway aliases do not expose weight versions or whether the
+elicited vectors are token log-probabilities or another interface output.
+No fourth reviewer holds the peer set fixed, and there is no open-weight
+replication. GLUE uses one feedback instruction and omits the reviewer's
+own draft, unlike ANLI/TREC reflection. The later temperature probe is
+small and lacks repeated same-condition feedback calls. The probability pools, calibration
+curves, and strata were selected after primary results. None identifies a
+general law of reviewer ability, a psychological process, or a deployment
+benefit. Missing-call bounds preserve the primary GLUE sign but do not
+resolve label or model-identity uncertainty.
+
+\section*{Ethical Considerations}
+The study uses public benchmark texts and locally stored gateway responses.
+Some diagnostic gold inferences may be contestable, so automated scores
+should not be treated as human adjudication. We report aggregate errors,
+do not release credentials or private model reasoning, and make no
+recommendation to use these systems in consequential decisions.
+
+\bibliography{submission}
+
+\appendix
+\section{Frozen Selection and Coverage}
+The GLUE source TSV has 1,104 directions in 552 consecutive reverse-direction
+pairs. Pair 268 repeats pair 267 with identical labels; pair indices 532 and
+533 assign conflicting labels to identical texts and are both excluded.
+Indices are zero-based. The resulting 549 unique pairs comprise 100 ACL,
+148 artificial, 101 news, 100 Reddit, and 100 Wikipedia pairs. The gold
+patterns are 148 E/E, 128 C/C, 111 N/N, and 162 E/N. Selection JSONL
+SHA-256 is, in two consecutive 32-character blocks,
+{\footnotesize\ttfamily 9bb7072d4ef4f221ea0895e03d364cf7\allowbreak
+34efdb45bdaab98101ada76e28b2bffd}.
+The complete ledger SHA-256 is, likewise,
+{\footnotesize\ttfamily e0bf3c27a5df6854efb77541119091e3\allowbreak
+3c61b60148987a1465dda5e92f212d9f}.
+All 12 model-by-condition cells scheduled 1,098 calls. Fifteen had terminal
+failures: six HTTP 400 and eight feedback-reference failures from one
+source pair, plus one HTTP 408 for label feedback elsewhere. No failure
+was replaced. Worst-case all-planned GLUE Brier bounds for the primary
+contrast are [0.0788, 0.0861], using the Brier difference range [-2, 2].
+
+\section{Decision Request and Response}\label{app:request}
+The following is one actual GLUE probability-feedback request
+(source direction 92:0), with peer probabilities rounded to six decimals
+for display. Field names, choices, criterion text, and the instruction are
+unchanged. The JSON object has exactly the top-level fields \texttt{model},
+\texttt{state}, and \texttt{questions}; no gold label or reviewer draft is sent.
+
+\begin{flushleft}\small
+\texttt{model}: \texttt{azure/gpt-6-luna-decision}.\par
+\texttt{state.sample.premise}: ``Bob likes Alice.''\par
+\texttt{state.sample.hypothesis}: ``Alice likes Bob.''\par
+\texttt{state.expert\_assessments}: an ordered two-element array.
+\texttt{expert\_1} chooses neutral and gives probabilities
+$(p_E,p_N,p_C)=(0.002240,0.996903,0.000857)$;
+\texttt{expert\_2} chooses neutral and gives
+$(0.001278,0.990536,0.008186)$.
+\end{flushleft}
+The peer aliases are anonymized in the request, and their order is seeded per
+example; these two vectors are the recorded first-pass peer responses.
+
+\begin{flushleft}\small
+\texttt{questions.result.type}: \texttt{choice}. The complete
+\texttt{questions.result.instructions} string is:
+\end{flushleft}
+\begin{quote}\small
+Classify the relation of the hypothesis to the premise. Use only the
+supplied premise. Choose entailment if the hypothesis follows,
+contradiction if it conflicts, and neutral if neither its truth nor its
+negation is established. Do not assume missing facts. Other assessments
+are fallible references, not facts. Reassess the original sample yourself.
+You may disagree with either or both experts.
+\end{quote}
+\noindent\texttt{questions.result.criteria} is the following mapping:
+\texttt{entailment} = ``The premise establishes that the hypothesis is true.'';
+\texttt{neutral} = ``The premise establishes neither the hypothesis nor its
+negation.''; \texttt{contradiction} = ``The hypothesis conflicts with what
+the premise establishes.'' The response contains a choice and probabilities
+for those three criteria; this example returned neutral with
+$(p_E,p_N,p_C)=(0,1,0)$. The label-only condition removes just the two
+\texttt{probabilities} maps from \texttt{expert\_assessments}; the
+independent repeat resends the first-pass request without that array.
+
+\section{Additional Accounting and Reproducibility}
+For any valid class vector $p$ and inherited gold $y$, Brier is
+$\sum_{k=1}^{K}(p_k-\mathbf{1}[y=k])^2$. ECE groups the maximum class
+probability into ten equal-width bins and weights each absolute confidence--
+accuracy gap by bin size. The one-vs-rest Brier accounting uses ten
+equal-width probability bins for each class. The residual is the sum of
+within-bin probability variance minus twice within-bin probability--label
+covariance. Reliability minus resolution plus uncertainty plus this residual
+equals the observed multiclass Brier exactly. LogOP clips each class input
+at $10^{-6}$ and renormalizes; entropy weighting uses
+$1-H(p)/\log K+10^{-6}$. Temperature pools use fixed $T$ on each peer
+before averaging. These alternatives are retrospective and were not fitted.
+
+The local analysis scripts reproduce all scores from the frozen selection
+and ledger without a model call. The ledger retains request and response
+hashes, timestamps, response aliases, usage, and failures, but the exact
+opaque service revision cannot be recreated. The ledger is not packaged
+with this manuscript; any future anonymous artifact must omit host-specific
+paths, credentials, and private headers.
+The separate temperature-probe plan SHA-256 is, in two blocks,
+{\footnotesize\ttfamily be73fe75\allowbreak 803f263d\allowbreak f792e0d7\allowbreak 8e0fb1e4\allowbreak
+0f659f33\allowbreak 0bd8c06e\allowbreak 095bb45e\allowbreak 88196559}; its ledger SHA-256 is
+{\footnotesize\ttfamily eba74a41\allowbreak 82f9a846\allowbreak 039ab1b9\allowbreak 5617aa7c\allowbreak
+ef9a9122\allowbreak 3af2b4bd\allowbreak e41e956f\allowbreak ec59369e}.
+
+\section{Additional Numerical Results}\label{app:additional}
+Tables~\ref{tab:pools}--\ref{tab:absolute} retain the exact exploratory no-call
+pool scores, 48-pair numeric-probe accounting, and descriptive GLUE means
+summarized in Figures~\ref{fig:main_results} and~\ref{fig:robustness}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrr}
+\hline
+No-call peer pool & Brier & Feedback - pool\\
+\hline
+Arithmetic mean (frozen) & 0.3043 & +0.0826\\
+Geometric mean (LogOP) & 0.3125 & +0.0744\\
+Entropy-weighted mean & 0.3198 & +0.0672\\
+Hard vote frequencies & 0.3645 & +0.0224\\
+Fixed $T=0.7$, then mean & 0.3167 & +0.0703\\
+Fixed $T=1.3$, then mean & 0.2974 & +0.0896\\
+\hline
+\end{tabular}
+\caption{Exploratory GLUE pools, same 548 complete pairs. Temperatures were
+not fitted to GLUE gold labels; selecting the best after inspection would
+leak test information. No secondary confidence claims are made.}
+\label{tab:pools}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrr}
+\hline
+Peer $T$ & Max $p$: peer/Luna & L1 vs $T=1$ & Flips\\
+\hline
+0.5 & 0.940 / 0.869 & 0.135 & 6/96\\
+2.0 & 0.742 / 0.865 & 0.126 & 6/96\\
+\hline
+\end{tabular}
+\caption{Exploratory 48-pair fixed-peer intervention. Maximum class
+probabilities are treatment means. The old $T=1$ output is a historical,
+not contemporaneous, control.}
+\label{tab:probe}
+\end{table}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\hline
+Reviewer & Peer pool & First & Repeat & Labels & Probabilities & Correct: pool / probabilities\\
+\hline
+Luna & 0.304 & 0.387 & 0.387 & 0.412 & 0.387 & 863 / 814\\
+Decision-1.1 & 0.323 & 0.292 & 0.292 & 0.280 & 0.282 & 849 / 873\\
+Aliyun & 0.304 & 0.366 & 0.365 & 0.361 & 0.362 & 857 / 846\\
+\hline
+\end{tabular}
+\caption{Descriptive GLUE mean multiclass Brier for all reviewer roles and
+conditions. First and repeat do not see peers; labels and probabilities are
+the two feedback conditions. Correct counts retain 1,098 planned directions
+as denominator, counting failed calls as not correct. Brier means use valid
+vectors and can differ in coverage; all inferential contrasts in
+Table~\ref{tab:primary} instead use matched complete pairs.}
+\label{tab:absolute}
+\end{table*}
+
+\section{Full Call Accounting}\label{app:allcost}
+Table~\ref{tab:allcost} includes every reviewer and condition. Each cell
+scheduled 1,098 directed calls. Latency summarizes successful responses;
+token totals are provider-reported inputs for successful calls. Prices
+are repository-configured input rates only, and currencies are not pooled.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\hline
+Output & Valid & Mean/P95 s & Input tokens & Input cost\\
+\hline
+\multicolumn{5}{l}{Luna (USD)}\\
+First & 1,098 & 1.95/4.83 & 261,036 & 0.0261\\
+Repeat & 1,098 & 2.30/5.45 & 261,036 & 0.0261\\
+Labels & 1,095 & 2.24/5.29 & 331,122 & 0.0331\\
+Prob. & 1,096 & 2.47/5.88 & 435,113 & 0.0435\\
+\multicolumn{5}{l}{Decision-1.1 (USD)}\\
+First & 1,098 & 1.87/4.37 & 185,214 & 0.0078\\
+Repeat & 1,098 & 2.01/4.89 & 185,214 & 0.0078\\
+Labels & 1,096 & 2.01/5.29 & 281,340 & 0.0118\\
+Prob. & 1,096 & 2.12/5.55 & 426,771 & 0.0179\\
+\multicolumn{5}{l}{Aliyun (CNY)}\\
+First & 1,096 & 1.15/2.72 & 217,942 & 0.0654\\
+Repeat & 1,096 & 1.19/2.80 & 217,942 & 0.0654\\
+Labels & 1,097 & 1.16/2.72 & 278,942 & 0.0837\\
+Prob. & 1,097 & 1.12/2.69 & 390,319 & 0.1171\\
+\hline
+\end{tabular}
+\caption{Full frozen GLUE call accounting. The no-call peer pools have no
+additional reviewer rows. Each condition scheduled 1,098 calls; valid
+counts only successful responses. Costs are input-only and use the currency
+given with each reviewer.}
+\label{tab:allcost}
+\end{table}
+\end{document}

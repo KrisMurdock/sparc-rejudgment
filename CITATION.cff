@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use SPARC or this repository, please cite the paper and repository."
+type: software
+title: "SPARC: Same-Peer Averaging and Repeat Controls for Peer-Conditioned Rejudgment"
+abstract: >-
+  Official implementation, manuscript, and reproduction scripts for a controlled
+  evaluation of peer-conditioned rejudgment in natural language inference. SPARC
+  compares post-feedback judgments against the same peers' no-call probability
+  average and an independent no-peer repeat on paired units.
+authors:
+  - name: "KrisMurdock"
+version: "0.1.0"
+date-released: "2026-12-25"
+license: MIT
+repository-code: "https://github.com/KrisMurdock/sparc-rejudgment"
+url: "https://github.com/KrisMurdock/sparc-rejudgment"
+keywords:
+  - natural language inference
+  - LLM evaluation
+  - peer feedback
+  - probability averaging
+  - calibration
+  - reproducibility
+preferred-citation:
+  type: article
+  title: "When Rejudgment Trails Probability Averaging: Controlled Peer Feedback in Natural Language Inference"
+  authors:
+    - name: "KrisMurdock"
+  year: 2026
+  status: in-preparation

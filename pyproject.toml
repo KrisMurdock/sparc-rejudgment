@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sparc-rejudgment"
+version = "0.1.0"
+description = "SPARC: Same-Peer Averaging and Repeat Controls for peer-conditioned rejudgment"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "KrisMurdock" }]
+keywords = [
+    "natural language inference",
+    "LLM evaluation",
+    "peer feedback",
+    "probability averaging",
+    "reproducibility",
+]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+openweight = ["openai==2.41.1"]
+analysis = ["matplotlib==3.11.2", "cairosvg==2.9.1"]
+dev = ["build>=1.2", "ruff>=0.8"]
+
+[project.scripts]
+sparc = "sparc.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/KrisMurdock/sparc-rejudgment"
+Paper = "https://github.com/KrisMurdock/sparc-rejudgment/blob/main/paper/submission.pdf"
+Issues = "https://github.com/KrisMurdock/sparc-rejudgment/issues"
+
+[tool.setuptools.packages.find]
+include = ["sparc*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

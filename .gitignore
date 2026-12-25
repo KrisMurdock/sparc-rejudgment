@@ -1,0 +1,36 @@
+.env
+.env.*
+!.env.example
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+.cache/
+logs/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local datasets, run ledgers, and intermediate artifacts.
+experiments/data/*
+experiments/results/*
+!experiments/data/README.md
+!experiments/results/README.md
+
+# LaTeX intermediates; the source, bibliography, figures, and PDF are tracked.
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+
+.DS_Store

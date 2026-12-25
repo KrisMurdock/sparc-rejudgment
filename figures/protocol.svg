@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="398" viewBox="0 0 900 398" role="img" aria-labelledby="title desc">
+  <title id="title">Controlled single-hop GLUE protocol</title>
+  <desc id="desc">Each task is sent independently to the same reviewer in First, Repeat, Labels and Probabilities conditions. Only Labels and Probabilities receive the other two models' first outputs. Those fixed peers also define an arithmetic probability pool requiring no reviewer call. Feedback is compared with both the pool and an independent identical-request repeat. Reviewer and peer roles rotate over three models.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 L2,4 z" fill="#59636c"/></marker>
+  </defs>
+  <style>
+    text { font-family: 'Liberation Serif', 'Times New Roman', 'Noto Sans CJK SC', serif; font-size:18px; fill:#18242c; text-anchor:middle; }
+    .heading { font-size:21px; font-weight:bold; }
+    .small { font-size:17px; }
+    .flow { fill:none; stroke:#59636c; stroke-width:1.5; marker-end:url(#arrow); }
+    .box { stroke-width:1.4; rx:5; }
+  </style>
+  <rect x="0" y="0" width="900" height="398" fill="white"/>
+  <!-- Shared task, top=20 bottom=62. Four arrows are separate calls. -->
+  <rect x="20" y="20" width="860" height="42" rx="5" fill="#f3f4f5" stroke="#9ba2a7" stroke-width="1.2"/>
+  <text x="450" y="47">Same task, same reviewer · 549 bidirectional GLUE pairs (1,098 directions)</text>
+  <path class="flow" d="M115,67 L115,86"/>
+  <path class="flow" d="M340,67 L340,86"/>
+  <path class="flow" d="M565,67 L565,86"/>
+  <path class="flow" d="M790,67 L790,86"/>
+  <!-- Condition boxes, top=97 bottom=173; 35px sibling gaps. -->
+  <rect class="box" x="20" y="97" width="190" height="76" fill="#f3f4f5" stroke="#7d858b"/>
+  <rect class="box" x="245" y="97" width="190" height="76" fill="#f3f4f5" stroke="#737373"/>
+  <rect class="box" x="470" y="97" width="190" height="76" fill="#fdf4e6" stroke="#E69F00"/>
+  <rect class="box" x="695" y="97" width="190" height="76" fill="#edf3f7" stroke="#0072B2"/>
+  <text class="heading" x="115" y="123">First</text>
+  <text x="115" y="151">No peers</text>
+  <text class="heading" x="340" y="123">Repeat (R)</text>
+  <text x="340" y="145">Independent call;</text><text x="340" y="165">identical request</text>
+  <text class="heading" x="565" y="123">Labels</text>
+  <text x="565" y="151">Peer choices only</text>
+  <text class="heading" x="790" y="123">Probabilities (F)</text>
+  <text x="790" y="145">Same peer choices</text><text x="790" y="165">+ numeric vectors</text>
+  <!-- Same peers supply both treatments and the no-call comparator. -->
+  <path class="flow" d="M565,202 L565,184"/>
+  <path class="flow" d="M790,202 L790,184"/>
+  <path class="flow" d="M465,236.5 L411,236.5"/>
+  <rect class="box" x="20" y="207" width="380" height="59" fill="#edf6f3" stroke="#009E73"/>
+  <text class="heading" x="210" y="231">Peer pool (P)</text>
+  <text x="210" y="254">Arithmetic mean · zero reviewer calls</text>
+  <rect class="box" x="470" y="207" width="415" height="59" fill="#edf6f3" stroke="#009E73"/>
+  <text class="heading" x="677.5" y="231">Other two models’ first responses</text>
+  <text class="small" x="677.5" y="254">Fixed peers; anonymized choices and vectors</text>
+  <text x="450" y="296">Dual controls: B(F) − B(P), peer pooling; B(F) − B(R), independent repeat</text>
+  <text class="small" x="450" y="320">A gain over First alone does not establish a feedback benefit. Reviewer drafts are never shown.</text>
+  <!-- Reviewer and fixed-peer rotation; all fonts are >=17px. -->
+  <path d="M20,337 L885,337" stroke="#c7cccf" stroke-width="1"/>
+  <text class="small" x="450" y="356" font-weight="bold">Reviewer ← fixed peer set (roles rotate)</text>
+  <text class="small" x="160" y="378">Luna ← Aliyun, Decision-1.1</text>
+  <text class="small" x="450" y="378">Decision-1.1 ← Aliyun, Luna</text>
+  <text class="small" x="740" y="378">Aliyun ← Decision-1.1, Luna</text>
+</svg>
