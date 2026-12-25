@@ -144,8 +144,8 @@ CNY0.05288/0.06869/0.10280/0.09758/0.14545（旧、Prompt、State、类别消融
   1,080命中、0网络尝试、0失败、全部指标逐字节一致。
 - `.env`权限600；跟踪候选及结果、日志、缓存扫描没有凭证泄漏。
 
-本地环境：Linux/Python3.11研究CLI；真实调用使用公司允许的API key。
-API为`https://yllm.worklink.work/llmproxy/v1/decisions`，不回退到chat API。
+本地环境：Linux/Python3.11研究CLI；真实调用使用部署环境提供的API key。
+调用配置的决策网关`/v1/decisions`端点，不回退到chat API。
 未登录/权限不足路径用401/403 mock验证，未使用真实无权限账号发起批量请求。
 没有UI、数据库、生产部署或镜像；部署验证URL无，本地验证通过，部署后未验证。
 

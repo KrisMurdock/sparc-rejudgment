@@ -121,7 +121,7 @@ Luna 单独判断约 CNY 0.04131，三模型平均约 CNY 0.06918。
 
 运行记录和诊断位于 `results/confirmation-100/`；验证证据位于
 `results/confirmation-validation.json`。数据、缓存和原始观察保留本地，不提交 Git。
-测试环境为本地 Python 3.11.13、有效公司 API key 及 mock 错误／超时／未授权分支。
+测试环境为本地 Python 3.11.13、有效 API key 及 mock 错误／超时／未授权分支。
 这是本地 CLI 实验，无浏览器、用户角色、数据库、镜像或服务部署，不存在部署验收 URL。
 
 首轮已合并 `main`。本轮分支 `exp/halu-confirmation`，工作区

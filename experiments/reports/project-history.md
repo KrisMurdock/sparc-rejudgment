@@ -71,7 +71,7 @@ python -m sparc analyze --run-dir results/pilot-60
 
 `probe` 与 `run` 会产生真实付费调用；其余命令不调用模型。
 新环境可参照 `.env.example` 在本地配置环境变量，凭据不得放入命令行、日志或 Git。
-该机器凭据保存在仓库根目录的 `.env`（权限 600），未进入 worktree 或 Git。
+本地凭据仅通过未提交的 `.env` 提供，不进入工作区归档或 Git。
 
 无需安装依赖即可运行。构建 wheel 可用 `uv build`；无需构建或运行镜像。
 

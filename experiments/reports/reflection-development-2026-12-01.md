@@ -68,7 +68,7 @@ Audit条件没有零金标概率，三个下限下NLL均为0.4333。
 本地原始证据在当前worktree的`results/reflection-development-v1/`，
 包含`requests.jsonl`、`metadata.json`、`metrics.json`、`report.md`、`verification.json`；
 缓存重放与离线重算目录同样保留，数据和凭证不提交。
-本地环境为Python3.11研究CLI；真实身份为公司网关允许的API key，
+本地环境为Python3.11研究CLI；真实身份为部署环境提供的API key，
 401/403、缺失配置与超时路径使用mock测试。无浏览器、数据库或生产部署，部署后未验证。
 
 ## 论文含义
