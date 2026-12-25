@@ -1,7 +1,8 @@
 # Figures
 
 The manuscript uses four vector PDFs in this directory. The editable protocol
-diagram is also kept as SVG.
+diagram is also kept as SVG. README-specific illustrations live in
+[`../assets/`](../assets/).
 
 | Figure | Manuscript role | Source |
 | --- | --- | --- |

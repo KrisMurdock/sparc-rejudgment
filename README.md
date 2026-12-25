@@ -1,41 +1,51 @@
-# SPARC: Same-Peer Averaging and Repeat Controls
+<p align="center">
+  <img src="assets/sparc-hero.svg" alt="SPARC: Same-Peer Averaging and Repeat Controls" width="100%">
+</p>
 
-Official code, manuscript, and reproduction scripts for
-**When Rejudgment Trails Probability Averaging: Controlled Peer Feedback in
-Natural Language Inference** (arXiv preprint; working paper).
+<p align="center">
+  <a href="paper/submission.pdf"><img alt="Paper PDF" src="https://img.shields.io/badge/paper-PDF-0F172A?style=flat-square"></a>
+  <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-2563EB?style=flat-square"></a>
+  <a href="docs/reproduction.md"><img alt="Offline reproduction" src="https://img.shields.io/badge/reproduction-offline-0D9488?style=flat-square"></a>
+  <a href="LICENSE"><img alt="Code license MIT" src="https://img.shields.io/badge/code-MIT-16A34A?style=flat-square"></a>
+  <a href="LICENSE-CC-BY-4.0.txt"><img alt="Documentation license CC BY 4.0" src="https://img.shields.io/badge/docs-CC%20BY%204.0-16A34A?style=flat-square"></a>
+</p>
 
-[Paper PDF](paper/submission.pdf) ·
-[LaTeX source](paper/submission.tex) ·
-[Protocols](experiments/protocols/) ·
-[Archival reports](experiments/reports/) ·
-[Reproduction guide](docs/reproduction.md) ·
-[Architecture notes](docs/architecture.md)
+<p align="center">
+  <strong>When Rejudgment Trails Probability Averaging: Controlled Peer Feedback in Natural Language Inference</strong><br>
+  Official code, manuscript, and reproduction scripts for the SPARC protocol.
+</p>
 
-> **Status.** This is a working preprint prepared for arXiv, not a claim of
-> submission or acceptance. The PDF in `paper/` uses non-anonymous preprint
-> mode with author contact information. The raw request ledger is not
-> redistributed; see [Data and artifacts](#data-and-artifacts).
+<p align="center">
+  <a href="paper/submission.pdf">Paper</a> ·
+  <a href="paper/submission.tex">LaTeX source</a> ·
+  <a href="experiments/protocols/">Protocols</a> ·
+  <a href="experiments/reports/">Archival reports</a> ·
+  <a href="docs/reproduction.md">Reproduction guide</a> ·
+  <a href="docs/architecture.md">Architecture notes</a>
+</p>
 
-## What is SPARC?
+> **Status.** Working preprint prepared for arXiv. The PDF in `paper/` uses
+> non-anonymous preprint mode with author contact information. The raw request
+> ledger is not redistributed; see [Data and artifacts](#data-and-artifacts).
 
-A model that rejudges after reading two peers' predictions may appear useful
-when it is compared only with its own first answer. The peers' predictions can
-also be combined without another model call, and an additional identical call
-without peers measures ordinary resampling variation. SPARC makes both
-controls explicit:
+## What SPARC tests
 
-**S**ame-**P**eer **A**veraging and **R**epeat **C**ontrols.
+A model that rejudges after reading two peers' predictions may look useful when
+compared only with its own first answer. That comparison omits two baselines:
+the peers' predictions can be combined without another model call, and an
+identical call without peers measures ordinary resampling variation.
 
-Given a reviewer's post-feedback judgment (F), the protocol compares it on the
-same paired units against:
+SPARC (**S**ame-**P**eer **A**veraging and **R**epeat **C**ontrols) makes both
+controls explicit. Given a reviewer's post-feedback judgment (F), it compares
+on the same paired units:
 
-- **P — Peer averaging.** The arithmetic mean of the *same* peers' normalized
+- **P — Peer averaging.** Arithmetic mean of the *same* peers' normalized
   probability vectors, computed offline with **zero** additional reviewer
   calls.
-- **R — Repeat control.** An independent no-peer repeat of the reviewer's
+- **R — Repeat control.** Independent no-peer repeat of the reviewer's
   first-pass request with identical request bytes.
-- **L — Label-only feedback** (GLUE extension). The same prompt and peer order
-  as F, but without the numeric probability vectors.
+- **L — Label-only feedback (GLUE extension).** The same prompt and peer order
+  as F, without the numeric probability vectors.
 
 Because the output is a full categorical distribution, SPARC scores the whole
 probability vector with multiclass Brier, averages within the independent unit
@@ -45,10 +55,22 @@ behavioral: peer-conditioned rejudgment should be evaluated against both a
 no-call probability average and, where available, an independent no-peer
 resampling control.
 
+<p align="center">
+  <img src="assets/sparc-protocol.svg" alt="SPARC evaluation protocol: peer pool P, probability feedback F, and independent repeat control R are scored on the same paired units" width="100%">
+</p>
+
+<p align="center"><sub>P and R are the two SPARC controls. L is an optional GLUE extension.</sub></p>
+
 ## Headline results
 
 Positive Brier differences mean that probability feedback is **worse** than the
-comparator. All estimates below are copied from the frozen manuscript.
+comparator. All estimates in the table and figure are copied from the frozen manuscript.
+
+<p align="center">
+  <img src="assets/headline-results.svg" alt="Headline results: paired multiclass Brier differences F minus P for ANLI/TREC and GLUE Diagnostic; positive values mean probability feedback is worse than the peer pool" width="100%">
+</p>
+
+<p align="center"><sub>F − P across the frozen studies. Positive values favor the peer pool.</sub></p>
 
 | Study / reviewer | Complete units | F − P (Brier) | Cluster interval | F − R |
 | --- | ---: | ---: | --- | ---: |
@@ -80,10 +102,11 @@ Brier gain. See the [paper](paper/submission.pdf) and
 [archival reports](experiments/reports/) for all tables, intervals, and
 limitations.
 
-## Repository layout
+## Repository map
 
 | Path | Contents |
 | --- | --- |
+| `assets/` | README hero, protocol diagram, and headline-results figure |
 | `paper/` | Manuscript source, bibliography, PDF, working paper, and the unmodified official ACL LaTeX template |
 | `figures/` | Vector PDFs used by the manuscript and the editable protocol SVG |
 | `sparc/` | Python 3.11+ implementation of the decision gateway client, protocol runners, metrics, audits, and study analyses |
@@ -155,11 +178,12 @@ mapping and individual commands.
 
 ### Run the billable model study
 
-The full GLUE diagnostic study makes paid API calls to the configured decision
-gateway. It is **not** run by tests or by the default check script. Review
-[the prospective protocol](experiments/protocols/prospective-study.md), set a
-conservative budget in `.env` (copied from [.env.example](.env.example)), and
-explicitly confirm the run:
+> **Paid model calls.** The full GLUE diagnostic study calls the configured
+> decision gateway. It is not run by tests or by `./scripts/check.sh`.
+
+Review [the prospective protocol](experiments/protocols/prospective-study.md),
+set a conservative budget in `.env` (copied from [.env.example](.env.example)),
+and explicitly confirm the run:
 
 ```bash
 cp .env.example .env
@@ -192,11 +216,11 @@ request-ledger SHA-256 before scoring.
 ## Method naming
 
 The paper names its controlled protocol **SPARC** (Same-Peer Averaging and
-Repeat Controls). The implementation package is also named `sparc`. The
-archival reports were written during the internal study and retain historical
-development details, worktree labels, and commit hashes that are not resolvable
-in this standalone repository; the scientific protocol, prompts, scoring, and
-frozen numbers are unchanged.
+Repeat Controls), and the Python package uses the same name. Archival reports
+were written during the internal study and retain historical development
+details, worktree labels, and commit hashes that are not resolvable in this
+standalone repository. The scientific protocol, prompts, scoring, and frozen
+numbers are unchanged.
 
 ## Citation
 
@@ -208,10 +232,12 @@ If you use SPARC or this artifact, please cite the manuscript and repository
   title  = {When Rejudgment Trails Probability Averaging: Controlled Peer Feedback in Natural Language Inference},
   author = {KrisMurdock},
   year   = {2026},
-  note   = {Working paper; SPARC protocol},
+  note   = {arXiv preprint; SPARC protocol},
   url    = {https://github.com/KrisMurdock/sparc-rejudgment}
 }
 ```
+
+Questions and corrections: [18760123290@163.com](mailto:18760123290@163.com).
 
 ## License
 
@@ -224,11 +250,16 @@ If you use SPARC or this artifact, please cite the manuscript and repository
 ## Limitations
 
 The study is a bounded behavioral and methodological result, not a general law
-of multi-agent debate. Gateway aliases do not identify fixed underlying model
-weights; GLUE labels are inherited; the three reviewer roles change peer sets
-with the reviewer; and the exploratory analyses, alternative pools, calibration
-bins, and temperature probe were chosen after primary outcomes. Human gold
-adjudication, a fixed-peer multi-reviewer comparison, a contemporaneous
-unperturbed temperature control, a feedback-prompt comparison, and an
-open-weight replication remain outstanding. See the manuscript and
-[experiments/reports/](experiments/reports/) for details.
+of multi-agent debate.
+
+- Gateway aliases do not identify fixed underlying model weights, and GLUE
+  labels are inherited.
+- The three reviewer roles change peer sets with the reviewer, so differences
+  between roles cannot be attributed solely to reviewer ability.
+- Alternative pools, calibration bins, and the temperature probe were chosen
+  after primary outcomes; they are exploratory.
+- Human gold adjudication, a fixed-peer multi-reviewer comparison, a
+  contemporaneous unperturbed temperature control, a feedback-prompt
+  comparison, and an open-weight replication remain outstanding.
+
+See the manuscript and [archival reports](experiments/reports/) for details.

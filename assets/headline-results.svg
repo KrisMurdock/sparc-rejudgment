@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">Probability feedback minus the same peers' arithmetic pool</title>
+  <desc id="desc">Paired multiclass Brier differences between probability feedback F and the same peers' arithmetic pool P. Positive values mean probability feedback is worse. ANLI Luna is plus 0.290 with interval 0.188 to 0.397; TREC Luna is plus 0.031 with interval minus 0.002 to 0.070; GLUE Luna is plus 0.0826 with interval 0.0520 to 0.1127; GLUE Decision-1.1 is minus 0.0409 with interval minus 0.0597 to minus 0.0229; GLUE Aliyun is plus 0.0571 with interval 0.0284 to 0.0884.</desc>
+  <style>
+    text { font-family: 'Inter', 'Segoe UI', 'Noto Sans CJK SC', 'Liberation Sans', sans-serif; }
+    .title { font-size: 24px; font-weight: 700; fill: #0F172A; }
+    .subtitle { font-size: 15px; fill: #475569; }
+    .panel-title { font-size: 18px; font-weight: 700; fill: #0F172A; }
+    .panel-sub { font-size: 13px; fill: #64748B; }
+    .row-label { font-size: 14px; fill: #334155; }
+    .axis-label { font-size: 12px; fill: #64748B; }
+    .axis-title { font-size: 13px; fill: #334155; }
+    .value { font-size: 13px; font-weight: 700; }
+    .legend { font-size: 14px; fill: #334155; }
+    .note { font-size: 13px; fill: #64748B; }
+    .grid { stroke: #F1F5F9; stroke-width: 1; }
+    .axis { stroke: #CBD5E1; stroke-width: 1.2; }
+    .zero { stroke: #94A3B8; stroke-width: 1.2; stroke-dasharray: 5,4; }
+    .whisker-pos { stroke: #D97706; stroke-width: 2; }
+    .whisker-neg { stroke: #2563EB; stroke-width: 2; }
+  </style>
+  <rect x="0" y="0" width="1200" height="640" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  <text class="title" x="48" y="52">Probability feedback vs. the same peers' arithmetic pool</text>
+  <text class="subtitle" x="48" y="82">Paired multiclass Brier difference (F − P). Positive values mean probability feedback is worse.</text>
+
+  <!-- Panel A: ANLI / TREC -->
+  <rect x="40" y="108" width="540" height="392" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  <text class="panel-title" x="64" y="142">ANLI / TREC</text>
+  <text class="panel-sub" x="64" y="164">Luna · source-clustered intervals</text>
+  <line class="grid" x1="300.4" y1="190" x2="300.4" y2="395"/>
+  <line class="grid" x1="374.0" y1="190" x2="374.0" y2="395"/>
+  <line class="grid" x1="447.7" y1="190" x2="447.7" y2="395"/>
+  <line class="grid" x1="521.3" y1="190" x2="521.3" y2="395"/>
+  <line class="zero" x1="226.8" y1="190" x2="226.8" y2="395"/>
+  <line class="axis" x1="190" y1="395" x2="536" y2="395"/>
+  <line x1="190" y1="395" x2="190" y2="401" stroke="#CBD5E1"/>
+  <line x1="226.8" y1="395" x2="226.8" y2="401" stroke="#CBD5E1"/>
+  <line x1="300.4" y1="395" x2="300.4" y2="401" stroke="#CBD5E1"/>
+  <line x1="374.0" y1="395" x2="374.0" y2="401" stroke="#CBD5E1"/>
+  <line x1="447.7" y1="395" x2="447.7" y2="401" stroke="#CBD5E1"/>
+  <line x1="521.3" y1="395" x2="521.3" y2="401" stroke="#CBD5E1"/>
+  <text class="axis-label" x="190" y="422" text-anchor="middle">−0.05</text>
+  <text class="axis-label" x="226.8" y="422" text-anchor="middle">0</text>
+  <text class="axis-label" x="300.4" y="422" text-anchor="middle">0.10</text>
+  <text class="axis-label" x="374.0" y="422" text-anchor="middle">0.20</text>
+  <text class="axis-label" x="447.7" y="422" text-anchor="middle">0.30</text>
+  <text class="axis-label" x="521.3" y="422" text-anchor="middle">0.40</text>
+  <text class="axis-title" x="363" y="452" text-anchor="middle">Brier difference (F − P)</text>
+  <text class="row-label" x="175" y="275" text-anchor="end">ANLI · Luna</text>
+  <line class="whisker-pos" x1="365.2" y1="270" x2="519.0" y2="270"/>
+  <line class="whisker-pos" x1="365.2" y1="264" x2="365.2" y2="276"/>
+  <line class="whisker-pos" x1="519.0" y1="264" x2="519.0" y2="276"/>
+  <circle cx="440.3" cy="270" r="6" fill="#D97706"/>
+  <text class="value" x="528" y="275" fill="#92400E">+0.290</text>
+  <text class="row-label" x="175" y="345" text-anchor="end">TREC · Luna</text>
+  <line class="whisker-pos" x1="225.3" y1="340" x2="278.3" y2="340"/>
+  <line class="whisker-pos" x1="225.3" y1="334" x2="225.3" y2="346"/>
+  <line class="whisker-pos" x1="278.3" y1="334" x2="278.3" y2="346"/>
+  <circle cx="249.6" cy="340" r="6" fill="#D97706"/>
+  <text class="value" x="288" y="345" fill="#92400E">+0.031</text>
+
+  <!-- Panel B: GLUE Diagnostic -->
+  <rect x="620" y="108" width="540" height="392" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+  <text class="panel-title" x="644" y="142">GLUE Diagnostic</text>
+  <text class="panel-sub" x="644" y="164">Three reviewer roles · 548 complete pairs</text>
+  <line class="grid" x1="832.9" y1="190" x2="832.9" y2="395"/>
+  <line class="grid" x1="958.7" y1="190" x2="958.7" y2="395"/>
+  <line class="grid" x1="1021.6" y1="190" x2="1021.6" y2="395"/>
+  <line class="grid" x1="1084.5" y1="190" x2="1084.5" y2="395"/>
+  <line class="zero" x1="895.8" y1="190" x2="895.8" y2="395"/>
+  <line class="axis" x1="770" y1="395" x2="1116" y2="395"/>
+  <line x1="770" y1="395" x2="770" y2="401" stroke="#CBD5E1"/>
+  <line x1="832.9" y1="395" x2="832.9" y2="401" stroke="#CBD5E1"/>
+  <line x1="895.8" y1="395" x2="895.8" y2="401" stroke="#CBD5E1"/>
+  <line x1="958.7" y1="395" x2="958.7" y2="401" stroke="#CBD5E1"/>
+  <line x1="1021.6" y1="395" x2="1021.6" y2="401" stroke="#CBD5E1"/>
+  <line x1="1084.5" y1="395" x2="1084.5" y2="401" stroke="#CBD5E1"/>
+  <text class="axis-label" x="770" y="422" text-anchor="middle">−0.08</text>
+  <text class="axis-label" x="832.9" y="422" text-anchor="middle">−0.04</text>
+  <text class="axis-label" x="895.8" y="422" text-anchor="middle">0</text>
+  <text class="axis-label" x="958.7" y="422" text-anchor="middle">0.04</text>
+  <text class="axis-label" x="1021.6" y="422" text-anchor="middle">0.08</text>
+  <text class="axis-label" x="1084.5" y="422" text-anchor="middle">0.12</text>
+  <text class="axis-title" x="943" y="452" text-anchor="middle">Brier difference (F − P)</text>
+  <text class="row-label" x="755" y="245" text-anchor="end">Luna</text>
+  <line class="whisker-pos" x1="977.6" y1="240" x2="1073.1" y2="240"/>
+  <line class="whisker-pos" x1="977.6" y1="234" x2="977.6" y2="246"/>
+  <line class="whisker-pos" x1="1073.1" y1="234" x2="1073.1" y2="246"/>
+  <circle cx="1025.7" cy="240" r="6" fill="#D97706"/>
+  <text class="value" x="1082" y="245" fill="#92400E">+0.0826</text>
+  <text class="row-label" x="755" y="315" text-anchor="end">Decision-1.1</text>
+  <line class="whisker-neg" x1="801.9" y1="310" x2="859.8" y2="310"/>
+  <line class="whisker-neg" x1="801.9" y1="304" x2="801.9" y2="316"/>
+  <line class="whisker-neg" x1="859.8" y1="304" x2="859.8" y2="316"/>
+  <circle cx="831.5" cy="310" r="6" fill="#2563EB"/>
+  <text class="value" x="868" y="315" fill="#1D4ED8">−0.0409</text>
+  <text class="row-label" x="755" y="385" text-anchor="end">Aliyun</text>
+  <line class="whisker-pos" x1="940.5" y1="380" x2="1034.8" y2="380"/>
+  <line class="whisker-pos" x1="940.5" y1="374" x2="940.5" y2="386"/>
+  <line class="whisker-pos" x1="1034.8" y1="374" x2="1034.8" y2="386"/>
+  <circle cx="985.6" cy="380" r="6" fill="#D97706"/>
+  <text class="value" x="1042" y="385" fill="#92400E">+0.0571</text>
+
+  <!-- Legend and note -->
+  <circle cx="64" cy="543" r="6" fill="#D97706"/>
+  <text class="legend" x="78" y="548">positive: F worse than P</text>
+  <circle cx="300" cy="543" r="6" fill="#2563EB"/>
+  <text class="legend" x="314" y="548">negative: F better than P</text>
+  <line x1="540" y1="543" x2="572" y2="543" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text class="legend" x="584" y="548">zero difference</text>
+  <text class="note" x="48" y="582">Intervals: 97.5% source-clustered for ANLI/TREC; 95% pair-clustered for GLUE. Labels show F − P point estimates at manuscript precision.</text>
+</svg>
