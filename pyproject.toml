@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "KrisMurdock" }]
+authors = [{ name = "KrisMurdock", email = "18760123290@163.com" }]
 keywords = [
     "natural language inference",
     "LLM evaluation",

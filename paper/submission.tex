@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[review]{acl}
+\usepackage[preprint]{acl}
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage[T1]{fontenc}
@@ -8,7 +8,14 @@
 \usepackage{amsmath}
 
 \title{When Rejudgment Trails Probability Averaging: Controlled Peer Feedback in Natural Language Inference}
-\author{Anonymous Submission}
+\author{KrisMurdock \\
+  \texttt{18760123290@163.com}}
+\hypersetup{
+  pdftitle={When Rejudgment Trails Probability Averaging: Controlled Peer Feedback in Natural Language Inference},
+  pdfauthor={KrisMurdock},
+  pdfsubject={SPARC: Same-Peer Averaging and Repeat Controls for peer-conditioned rejudgment},
+  pdfkeywords={natural language inference, LLM evaluation, peer feedback, probability averaging, reproducibility}
+}
 
 \begin{document}
 \maketitle
@@ -537,7 +544,6 @@ near-zero estimated Brier change cannot establish how numerical peer evidence wa
 The Brier score gives a task-independent reason to compare with arithmetic
 averaging. For two normalized peers $p_1,p_2$ and one-hot gold
 vector $y$, the squared-error identity is
-\begin{linenomath}
 \begin{equation*}
 \begin{aligned}
 B\left(\frac{p_1+p_2}{2},y\right)
@@ -545,7 +551,6 @@ B\left(\frac{p_1+p_2}{2},y\right)
 &\quad-\frac{\lVert p_1-p_2\rVert_2^2}{4}.
 \end{aligned}
 \end{equation*}
-\end{linenomath}
 On GLUE, the observed last term averages 0.0250 for Luna's two peers,
 0.0537 for Decision-1.1's, and 0.0353 for Aliyun's, over directions with
 both peers valid. Thus diversity gives the arithmetic pool a guaranteed
@@ -663,7 +668,7 @@ The local analysis scripts reproduce all scores from the frozen selection
 and ledger without a model call. The ledger retains request and response
 hashes, timestamps, response aliases, usage, and failures, but the exact
 opaque service revision cannot be recreated. The ledger is not packaged
-with this manuscript; any future anonymous artifact must omit host-specific
+with this manuscript; the public preprint artifact must omit host-specific
 paths, credentials, and private headers.
 The separate temperature-probe plan SHA-256 is, in two blocks,
 {\footnotesize\ttfamily be73fe75\allowbreak 803f263d\allowbreak f792e0d7\allowbreak 8e0fb1e4\allowbreak

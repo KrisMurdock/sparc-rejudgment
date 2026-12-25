@@ -1,14 +1,15 @@
 # SPARC manuscript
 
-`submission.tex` is an anonymous review-mode ACL-style draft for the working
-paper *When Rejudgment Trails Probability Averaging: Controlled Peer Feedback
-in Natural Language Inference*. It is not a claim of CoNLL 2027 format approval
-or scientific submission readiness.
+`submission.tex` is a non-anonymous preprint-mode ACL-style manuscript prepared
+for arXiv: *When Rejudgment Trails Probability Averaging: Controlled Peer
+Feedback in Natural Language Inference*. It has not been checked against a
+venue-specific call for papers.
 
 The manuscript uses the unmodified official ACL style files in `template/`,
 the checked `submission.bib`, and the four vector PDFs in `../figures/`. The
-TeX source contains no host-specific paths or author identities. The appendix
-states frozen selection, coverage, metric definitions, and ledger hashes.
+TeX source contains no host-specific paths; author contact information is
+recorded in the title block. The appendix states frozen selection, coverage,
+metric definitions, and ledger hashes.
 
 ## Build
 
@@ -28,10 +29,10 @@ TEXINPUTS=template//: pdflatex -interaction=nonstopmode -halt-on-error -no-shell
 ```
 
 The build checks for undefined references and citations and removes LaTeX
-intermediates after success. The current review PDF is 11 A4 pages including
-references and appendix; the main text ends near the top of page 8. Confirm the
-final CoNLL call for exact page, appendix, and artifact rules when it is
-published.
+intermediates after success. The current preprint PDF is 11 A4 pages including
+references and appendix; the main text ends near the top of page 8. If the
+manuscript is later submitted to a conference, confirm that call for exact
+page, appendix, and artifact rules.
 
 ## Figures
 
@@ -70,15 +71,15 @@ bitmap images.
 [acl-org/acl-style-files](https://github.com/acl-org/acl-style-files) at commit
 `d5adc823ff0f80f98c80405ca0ab66c68e684409`. The `.sty`, `.bst`, and example
 `.tex` files are unmodified. `template/acl-style-files.zip` is the fixed
-upstream archive for Overleaf use. These are general *ACL style files, not a
-confirmed CoNLL 2027-specific template; check the eventual call for exact rules.
+upstream archive for Overleaf use. These are general *ACL style files; a
+venue-specific submission must still check the eventual call for exact rules.
 
 ## Files
 
 | File | Contents |
 | --- | --- |
-| `submission.tex` | Anonymous review manuscript |
+| `submission.tex` | Non-anonymous arXiv preprint manuscript |
 | `submission.bib` | Checked bibliography |
-| `submission.pdf` | Compiled review PDF |
+| `submission.pdf` | Compiled preprint PDF |
 | `working-paper.md` | Longer working draft with additional provenance notes |
 | `template/` | Unmodified official ACL style files and provenance notes |

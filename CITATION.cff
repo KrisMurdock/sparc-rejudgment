@@ -9,6 +9,7 @@ abstract: >-
   average and an independent no-peer repeat on paired units.
 authors:
   - name: "KrisMurdock"
+    email: "18760123290@163.com"
 version: "0.1.0"
 date-released: "2026-12-25"
 license: MIT
@@ -26,5 +27,6 @@ preferred-citation:
   title: "When Rejudgment Trails Probability Averaging: Controlled Peer Feedback in Natural Language Inference"
   authors:
     - name: "KrisMurdock"
+      email: "18760123290@163.com"
   year: 2026
-  status: in-preparation
+  status: preprint

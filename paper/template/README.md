@@ -12,9 +12,8 @@ This directory contains the official *ACL LaTeX style files from
   (SHA-256
   `35b158b724d04435a657ab214fe4da5f2b57808fc15ca0f24b751bc07b1d1c73`).
 
-These are general *ACL style files, not a confirmed CoNLL 2027-specific
-template. The CoNLL 2027 call was not available when this template was
-downloaded; confirm the eventual deadline, page limits, appendix rules, and
-review/final mode before submission. Do not edit the official style files.
+These are general *ACL style files, not a venue-specific template. Confirm the
+eventual call, deadline, page limits, appendix rules, and review/final mode
+before any conference submission. Do not edit the official style files.
 
 The manuscript's build instructions are in [../README.md](../README.md).

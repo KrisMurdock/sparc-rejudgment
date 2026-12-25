@@ -2,7 +2,7 @@
 
 Official code, manuscript, and reproduction scripts for
 **When Rejudgment Trails Probability Averaging: Controlled Peer Feedback in
-Natural Language Inference** (working paper; target venue CoNLL).
+Natural Language Inference** (arXiv preprint; working paper).
 
 [Paper PDF](paper/submission.pdf) ·
 [LaTeX source](paper/submission.tex) ·
@@ -11,9 +11,10 @@ Natural Language Inference** (working paper; target venue CoNLL).
 [Reproduction guide](docs/reproduction.md) ·
 [Architecture notes](docs/architecture.md)
 
-> **Status.** This is a working manuscript, not a claim of submission or
-> acceptance. The PDF in `paper/` is an anonymous review draft. The raw
-> request ledger is not redistributed; see [Data and artifacts](#data-and-artifacts).
+> **Status.** This is a working preprint prepared for arXiv, not a claim of
+> submission or acceptance. The PDF in `paper/` uses non-anonymous preprint
+> mode with author contact information. The raw request ledger is not
+> redistributed; see [Data and artifacts](#data-and-artifacts).
 
 ## What is SPARC?
 
