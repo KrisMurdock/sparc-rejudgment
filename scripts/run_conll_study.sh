@@ -4,6 +4,28 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
+for arg in "$@"; do
+  if [[ "$arg" == "-h" || "$arg" == "--help" ]]; then
+    cat <<'EOF'
+Usage: CONFIRM_BILLABLE=1 scripts/run_conll_study.sh --env-file .env [options]
+
+Prepare the frozen GLUE diagnostic dataset if needed, run the billable study,
+and recompute offline metrics. Without CONFIRM_BILLABLE=1 this script exits
+before making any model calls.
+
+Options:
+  --env-file FILE     Environment file (default: .env)
+  --data-dir DIR      Frozen dataset directory
+  --raw-file FILE     Raw GLUE diagnostic TSV used for preparation
+  --results-dir DIR   Run output root
+  --cache-dir DIR     Cache root
+  --run-name NAME     New run directory name
+  -h, --help          Show this help
+EOF
+    exit 0
+  fi
+done
+
 if [[ "${CONFIRM_BILLABLE:-0}" != "1" ]]; then
   cat >&2 <<'EOF'
 Refusing to start billable model calls.
